@@ -43,6 +43,19 @@ console.log(userData);
   res.send(users);
 });
 
+app.get("/featured", async (req, res) => {
+  try {
+    const tasks = await userCollection
+      .find()
+      .sort({ deadline: 1 }) // sort by deadline ascending
+      .limit(6)
+      .toArray();
+    res.send(tasks);
+  } catch (error) {
+    res.status(500).send({ error: "Failed to fetch featured tasks" });
+  }
+});
+
    
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
