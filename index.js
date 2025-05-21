@@ -8,7 +8,6 @@ const { MongoClient, ServerApiVersion } = require('mongodb');
 app.use(cors());
 app.use(express.json());
 
-//XePaePhnFvEj9qYg
 
 const uri = `mongodb+srv://${process.env.AB_USER}:${process.env.AB_PASS}@cluster0.jfvit07.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
@@ -25,12 +24,28 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
+   
+    const userCollection = client.db('userDB').collection('users')
+
+    app.post('/users', async(req,res)=>{
+      const newUser =req.body;
+      const result = await userCollection.insertOne(newUser);
+      res.send(result);
+    })
+
+   app.post('/users', async(req,res)=>{
+const userData =req.body;
+console.log(userData);
+   })
+   
+   
+   
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
-    await client.close();
+  
   }
 }
 run().catch(console.dir);
