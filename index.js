@@ -47,7 +47,7 @@ app.get("/featured", async (req, res) => {
   try {
     const tasks = await userCollection
       .find()
-      .sort({ deadline: 1 }) // sort by deadline ascending
+      .sort({ deadline: 1 }) 
       .limit(6)
       .toArray();
     res.send(tasks);
@@ -61,7 +61,7 @@ app.get("/featured", async (req, res) => {
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
-    // Ensures that the client will close when you finish/error
+   
   
   }
 }
