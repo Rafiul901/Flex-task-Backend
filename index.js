@@ -3,7 +3,7 @@ const cors =require('cors');
 const app = express()
 const port = process.env.PORT || 3000
 require('dotenv').config()
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId} = require('mongodb');
 
 app.use(cors());
 app.use(express.json());
@@ -56,7 +56,44 @@ app.get("/featured", async (req, res) => {
   }
 });
 
-   
+////
+const taskCollection = client.db("userDB").collection("tasks");
+
+app.get('/tasks', async (req, res) => {
+  const email = req.query.email;
+  if (!email) {
+    return res.status(400).send({ error: 'Email is required' });
+  }
+
+  try {
+    const myTasks = await taskCollection.find({ userEmail: email }).toArray();
+    res.send(myTasks);
+  } catch (error) {
+    res.status(500).send({ error: 'Failed to fetch user tasks' });
+  }
+});
+
+app.post('/tasks', async (req, res) => {
+  const task = req.body;
+  try {
+    const result = await taskCollection.insertOne(task);
+    res.status(201).send(result);
+  } catch (error) {
+    console.error('Error inserting task:', error);
+    res.status(500).send({ error: 'Failed to add task' });
+  }
+});
+
+app.delete('/tasks/:id',async (req,res)=>{
+  const id =req.params.id;
+  const query ={_id: new ObjectId(id)}
+  const result = await taskCollection.deleteOne(query);
+  res.send(result);
+})
+////
+
+
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
