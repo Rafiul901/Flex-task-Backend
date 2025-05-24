@@ -73,7 +73,16 @@ app.get('/tasks', async (req, res) => {
   }
 });
 
-
+app.post('/tasks', async (req, res) => {
+  const task = req.body;
+  try {
+    const result = await taskCollection.insertOne(task);
+    res.status(201).send(result);
+  } catch (error) {
+    console.error('Error inserting task:', error);
+    res.status(500).send({ error: 'Failed to add task' });
+  }
+});
 
 app.delete('/tasks/:id',async (req,res)=>{
   const id =req.params.id;
